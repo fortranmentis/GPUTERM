@@ -26,7 +26,7 @@
 
 서버에 닿는 것이 거의 없습니다: 모든 지표는 표준 명령(`nvidia-smi`, `/proc`, `sysctl`, PowerShell CIM 등)을 SSH로 1회씩 실행해 수집하며, 핵심 지표에는 root/관리자 권한도 필요 없습니다. [예외 세 가지](#faq)는 크기가 큰 Windows 수집기 스크립트, 선택 기능인 Claude status line 헬퍼, 그리고 원격 명령을 아예 실행하지 않는 LLM 런타임 모니터링입니다.
 
-> **상태:** 정식 릴리즈 — 현재 패치는 **1.4.2**입니다. [최신 정식 릴리즈](https://github.com/fortranmentis/GPUTERM/releases/latest)에서 Windows·macOS·Linux 설치 파일을 받거나 아래 안내에 따라 소스 빌드할 수 있습니다. 정식 버전 표시는 Apple 공증이나 Windows 신뢰 게시자 서명을 뜻하지 않습니다. 배포 안내의 제한을 확인해 주세요.
+> **상태:** 정식 릴리즈 — 현재 패치는 **1.4.3**입니다. [최신 정식 릴리즈](https://github.com/fortranmentis/GPUTERM/releases/latest)에서 Windows·macOS·Linux 설치 파일을 받거나 아래 안내에 따라 소스 빌드할 수 있습니다. 정식 버전 표시는 Apple 공증이나 Windows 신뢰 게시자 서명을 뜻하지 않습니다. 배포 안내의 제한을 확인해 주세요.
 
 ## 목차
 
@@ -138,6 +138,11 @@
 - **내장 MCP 서버** — 사이드바 맨 아래 **MCP**를 켜면 Claude Code, Claude Desktop, Codex, Cursor가 연결된 호스트를 조회할 수 있습니다: 실시간 텔레메트리, 최근 1시간 기록, 여러 호스트의 빈 GPU, GPU·상위 프로세스, 컨테이너, tmux 세션, 디렉터리 목록, LLM 런타임, 켜져 있는 알림. [AI 도우미용 MCP 서버](#ai-도우미용-mcp-서버) 참고
 - **동작은 승인한 경우에만** — **Allow actions**를 켜면 `run_command`, `read_file`, `kill_process`마다 GpuTerm에 확인 창이 뜹니다(기본은 거부). 루프백 전용, 실행마다 새 토큰, 호스트별 숨기기, 감사 로그
 - **앱 내 업데이트** — GitHub에 새 릴리스가 있으면 알려 주고, **Update**를 누르면 서명된 업데이트 번들로 설치합니다. [업데이트](#업데이트) 참고
+
+### 🛠️ 1.4.3 모니터링 유지보수
+
+- 시스템 모니터링의 명령 실행, Linux/Unix 수집기, 공통 타입, 실행 흐름과 테스트를 `src-tauri/src/ssh/system_monitor/` 아래로 분리했습니다. 호스트 설정이나 지원 플랫폼은 바뀌지 않습니다.
+- AI DASH의 잔여량·상태줄 설정 화면과 CPU·메모리·GPU·디스크 상세 팝오버의 회귀 테스트를 추가했습니다.
 
 ### 🛠️ 1.4.2 성능·안정성 개선
 
@@ -543,9 +548,9 @@ src-tauri/src/ssh/      Rust 백엔드
 
 ### 릴리스 & CI
 
-`v*` 태그를 푸시하면 [Release Build 워크플로](.github/workflows/release.yml)가 [RELEASE_NOTES.md](./RELEASE_NOTES.md)로 프리릴리스를 만들고, GitHub 호스트 러너에서 Windows `.exe`(NSIS), Debian `.deb`, macOS `.dmg`를 빌드해 태그에 첨부합니다. macOS 작업은 모든 내부 코드 객체를 안쪽부터 서명하고 최종 앱을 deep 서명·검증한 뒤 DMG를 만들며, 생성된 DMG를 다시 마운트해 내부 앱 서명을 재검증합니다. 모든 설치 파일이 성공하면 `SHA256SUMS.txt`도 게시합니다. Actions 페이지에서 기존 태그를 지정해 수동 실행할 수도 있습니다.
+`v*` 태그를 푸시하면 [Release Build 워크플로](.github/workflows/release.yml)가 [RELEASE_NOTES.md](./RELEASE_NOTES.md)로 태그에 맞는 릴리스를 만들고, GitHub 호스트 러너에서 Windows `.exe`(NSIS), Debian `.deb`, macOS `.dmg`를 빌드해 태그에 첨부합니다. macOS 작업은 모든 내부 코드 객체를 안쪽부터 서명하고 최종 앱을 deep 서명·검증한 뒤 DMG를 만들며, 생성된 DMG를 다시 마운트해 내부 앱 서명을 재검증합니다. 모든 설치 파일이 성공하면 `SHA256SUMS.txt`도 게시합니다. Actions 페이지에서 기존 태그를 지정해 수동 실행할 수도 있습니다.
 
-릴리스마다 서명된 업데이트 번들(NSIS 설치 파일, AppImage, ad-hoc 서명된 앱으로 만든 macOS `.app.tar.gz`, 각각의 `.sig`)과 [`scripts/make-updater-manifest.mjs`](scripts/make-updater-manifest.mjs)가 만드는 `latest.json`도 함께 올라갑니다. **v1.4.0** 같은 안정 버전 태그는 GitHub 정식 릴리스이자 **Latest**로 게시하고, 프리릴리스 접미사가 있는 태그는 프리릴리스로 유지합니다. 기존 베타 설치본도 주소 변경 없이 1.4.0으로 갱신하도록 고정 [`updater`](https://github.com/fortranmentis/GPUTERM/releases/tag/updater) 채널에 manifest를 계속 복사합니다. 배포 기반시설용 채널만 프리릴리스로 남으며, 버전별 1.4.0 릴리스는 정식입니다. 서명에는 저장소 secret `TAURI_SIGNING_PRIVATE_KEY`, `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`가 필요하며 [`src-tauri/tauri.release.conf.json`](src-tauri/tauri.release.conf.json)은 릴리스 빌드에서만 updater 번들을 켜므로 로컬 빌드에는 키가 필요 없습니다.
+릴리스마다 서명된 업데이트 번들(NSIS 설치 파일, AppImage, ad-hoc 서명된 앱으로 만든 macOS `.app.tar.gz`, 각각의 `.sig`)과 [`scripts/make-updater-manifest.mjs`](scripts/make-updater-manifest.mjs)가 만드는 `latest.json`도 함께 올라갑니다. **v1.4.3** 같은 안정 버전 태그는 GitHub 정식 릴리스이자 **Latest**로 게시하고, 프리릴리스 접미사가 있는 태그는 프리릴리스로 유지합니다. 기존 베타 설치본도 주소 변경 없이 최신 버전으로 갱신하도록 고정 [`updater`](https://github.com/fortranmentis/GPUTERM/releases/tag/updater) 채널에 manifest를 계속 복사합니다. 배포 기반시설용 채널만 프리릴리스로 남으며, 버전별 1.4.3 릴리스는 정식입니다. 서명에는 저장소 secret `TAURI_SIGNING_PRIVATE_KEY`, `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`가 필요하며 [`src-tauri/tauri.release.conf.json`](src-tauri/tauri.release.conf.json)은 릴리스 빌드에서만 updater 번들을 켜므로 로컬 빌드에는 키가 필요 없습니다.
 
 ## FAQ
 

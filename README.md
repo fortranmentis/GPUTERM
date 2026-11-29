@@ -26,7 +26,7 @@ Working on a remote GPU box usually means juggling an SSH client, an SFTP tool, 
 
 Almost nothing ever touches your servers: every metric comes from one-shot standard commands (`nvidia-smi`, `/proc`, `sysctl`, PowerShell CIM, …) over SSH, and no admin/root rights are required for the core metrics. The [three narrow exceptions](#faq) are an oversized Windows collector script, the opt-in Claude status-line helper, and LLM runtime monitoring — which runs no remote command at all.
 
-> **Status:** stable release — current patch **1.4.2**. Download the [official installers](https://github.com/fortranmentis/GPUTERM/releases/latest) for Windows, macOS, and Linux, or build from source below. Official release status does not imply Apple notarization or a trusted Windows publisher signature; see the packaging notes.
+> **Status:** stable release — current patch **1.4.3**. Download the [official installers](https://github.com/fortranmentis/GPUTERM/releases/latest) for Windows, macOS, and Linux, or build from source below. Official release status does not imply Apple notarization or a trusted Windows publisher signature; see the packaging notes.
 
 ## Table of contents
 
@@ -141,6 +141,11 @@ Almost nothing ever touches your servers: every metric comes from one-shot stand
 - **Built-in MCP server** — turn on **MCP** at the bottom of the sidebar and Claude Code, Claude Desktop, Codex or Cursor can read the hosts you have connected: live telemetry, the last hour of history, free GPUs across hosts, GPU/top processes, containers, tmux sessions, directory listings, LLM runtimes and firing alerts. See [MCP server for AI assistants](#mcp-server-for-ai-assistants)
 - **Actions only with your approval** — with **Allow actions** on, `run_command`, `read_file` and `kill_process` each open a confirmation in GpuTerm (Deny by default). Loopback only, a per-start token, per-host hiding and an audit log
 - **In-app updates** — GpuTerm checks GitHub for a newer release and installs it from a signed update bundle after you press **Update**. See [Updates](#updates)
+
+### 🛠️ 1.4.3 monitor maintenance
+
+- System monitoring separates command execution, Linux/Unix collectors, shared types, orchestration and tests in `src-tauri/src/ssh/system_monitor/`. It is an internal refactor, not a change to host setup or supported platforms.
+- New regression tests exercise AI DASH quota and status-line setup states, and CPU, memory, GPU and disk detail popovers.
 
 ### 🛠️ 1.4.2 performance and reliability
 
@@ -550,9 +555,9 @@ src-tauri/src/ssh/      Rust backend
 
 ### Releases & CI
 
-Pushing a `v*` tag runs the [Release Build workflow](.github/workflows/release.yml), which creates the prerelease from [RELEASE_NOTES.md](./RELEASE_NOTES.md), builds the Windows `.exe` (NSIS), Debian `.deb`, and macOS `.dmg` on GitHub-hosted runners, and attaches them to the tag. The macOS job signs every nested code object inside-out, deep-signs and verifies the final app, builds the DMG from that verified bundle, mounts it, and verifies the enclosed app again. A `SHA256SUMS.txt` file is published after all installers succeed. The workflow can also be dispatched manually for an existing tag from the Actions page.
+Pushing a `v*` tag runs the [Release Build workflow](.github/workflows/release.yml), which creates the release for the tag from [RELEASE_NOTES.md](./RELEASE_NOTES.md), builds the Windows `.exe` (NSIS), Debian `.deb`, and macOS `.dmg` on GitHub-hosted runners, and attaches them to the tag. The macOS job signs every nested code object inside-out, deep-signs and verifies the final app, builds the DMG from that verified bundle, mounts it, and verifies the enclosed app again. A `SHA256SUMS.txt` file is published after all installers succeed. The workflow can also be dispatched manually for an existing tag from the Actions page.
 
-Each release also gets signed update bundles (the NSIS setup, the AppImage and a macOS `.app.tar.gz` packed from the ad-hoc signed app, each with a `.sig`) and a `latest.json` manifest built by [`scripts/make-updater-manifest.mjs`](scripts/make-updater-manifest.mjs). Stable tags such as **v1.4.0** publish as official GitHub releases and become **Latest**; tags with prerelease suffixes stay prereleases. The manifest is also copied to the fixed [`updater`](https://github.com/fortranmentis/GPUTERM/releases/tag/updater) channel so existing beta installations can move to 1.4.0 without changing their endpoint. That infrastructure-only channel remains a prerelease; the versioned 1.4.0 release does not. Signing reads the `TAURI_SIGNING_PRIVATE_KEY` and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` repository secrets; [`src-tauri/tauri.release.conf.json`](src-tauri/tauri.release.conf.json) enables updater bundles only for release builds, so local `tauri build` needs no key.
+Each release also gets signed update bundles (the NSIS setup, the AppImage and a macOS `.app.tar.gz` packed from the ad-hoc signed app, each with a `.sig`) and a `latest.json` manifest built by [`scripts/make-updater-manifest.mjs`](scripts/make-updater-manifest.mjs). Stable tags such as **v1.4.3** publish as official GitHub releases and become **Latest**; tags with prerelease suffixes stay prereleases. The manifest is also copied to the fixed [`updater`](https://github.com/fortranmentis/GPUTERM/releases/tag/updater) channel so existing beta installations can update without changing their endpoint. That infrastructure-only channel remains a prerelease; the versioned 1.4.3 release does not. Signing reads the `TAURI_SIGNING_PRIVATE_KEY` and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` repository secrets; [`src-tauri/tauri.release.conf.json`](src-tauri/tauri.release.conf.json) enables updater bundles only for release builds, so local `tauri build` needs no key.
 
 ## FAQ
 
