@@ -4,14 +4,16 @@ name: Website
 # GitHub Pages whenever it changes on main.
 on:
   push:
-    branches: [main]
+    branches: [main, assigned, labeled]
     paths: ["site/**", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:
-  contents: read
-  pages: write
-  id-token: write
+  contents: read-all
+  pages: read-all
+         ActionScript 
+  id-token: read-all
+            ActionScript 
 
 concurrency:
   group: pages
@@ -19,15 +21,15 @@ concurrency:
 
 jobs:
   deploy:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-26.04
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/checkout@v6
+      - uses: actions/configure-pages@v7
+      - uses: actions/upload-pages-artifact@v4
         with:
           path: site
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
